@@ -768,7 +768,7 @@ export async function executeProviderHealthAutopilotAction(
       // the connection toggle, so the credential-health retest (and the connection test) never
       // switch a connection the operator disabled here back on (#16190). Flag off: the
       // pre-#16190 write, isActive only.
-      await updateProviderConnection(
+      const updated = await updateProviderConnection(
         connectionId,
         isRetestAutoDisabledEnabled()
           ? {
@@ -780,7 +780,16 @@ export async function executeProviderHealthAutopilotAction(
             }
           : { isActive }
       );
-      changed = { isActive };
+      if (!updated) {
+        return { status: 404, body: { success: false, error: "connection not found" } };
+      }
+      changed = { isActive: updated.isActive };
+      if (updated.isActive !== isActive) {
+        return {
+          status: 409,
+          body: { success: false, error: "connection activation was blocked", changed },
+        };
+      }
       break;
     }
   }

@@ -63,6 +63,7 @@ import { sameQwenworkEnterpriseIdentity } from "@/lib/providers/qwenworkIdentity
 import { hasCoolingOptOut, stripTransientCoolingForOptOut } from "./providers/coolingOptOut";
 import { invalidateCoolingOptOutCache, isConnectionCoolingDisabled } from "./providers/rateLimit";
 import { sameM365Account } from "@/lib/providers/m365Identity";
+import { hasQuarantineMembership } from "./securityQuarantineStorage";
 import {
   notifyOnExpiredTransition,
   type ConnectionAuthFailureContext,
@@ -721,6 +722,10 @@ export async function createProviderConnection(data: JsonRecord) {
       }
     }
     db.transaction(() => {
+      if (hasQuarantineMembership(db, existingId)) {
+        merged.isActive = false;
+        persistence.isActive = false;
+      }
       if (promotedCodexIdentity) {
         reconcileCodexUsageHistory(db, {
           connectionId: existingId,
@@ -1237,6 +1242,7 @@ export async function updateProviderConnection(
     opts?.validateProbeState?.(existingCamel);
     const updateData = applyApiKeyMerge(data, existingCamel, opts?.mergeApiKey);
     const merged = buildMergedConnectionUpdate(updateData, existingCamel, opts);
+    if (hasQuarantineMembership(db, id)) merged.isActive = false;
     const existingRecord = toRecord(existing);
 
     if (!canApplyCodexConnectionUpdate(id, merged, existingCamel, opts?.expectedCodexFence)) {
