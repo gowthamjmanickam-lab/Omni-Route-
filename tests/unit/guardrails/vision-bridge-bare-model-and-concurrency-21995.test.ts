@@ -23,12 +23,17 @@ const { invalidateDbCache } = await import("../../../src/lib/db/readCache.ts");
 const { resetSyncedVisionVerdictMemoForTests } =
   await import("../../../src/lib/db/models/syncedAvailableModelVision.ts");
 const { VisionBridgeGuardrail } = await import("../../../src/lib/guardrails/visionBridge.ts");
+const { getResolvedModelCapabilities } = await import("../../../src/lib/modelCapabilities.ts");
 const {
   isVisionBridgeCircuitOrRateLimitError,
   resolveBareModelVisionTarget,
   runBoundedVisionDescriptions,
 } = await import("../../../src/lib/guardrails/visionBridgeDescribePool.ts");
 const { resetGuardrailsForTests } = await import("../../../src/lib/guardrails/registry.ts");
+const { getSharedBridgeCacheFor } =
+  await import("../../../src/lib/guardrails/modalityBridge/bridgeCache.ts");
+const { resolveVisionBridgeRuntimeSettings } =
+  await import("../../../src/shared/constants/modalityBridgeDefaults.ts");
 import type { GuardrailContext } from "../../../src/lib/guardrails/base.ts";
 import type { VisionModelConfig } from "../../../src/lib/guardrails/visionBridgeHelpers.ts";
 
@@ -144,6 +149,132 @@ test("#21995: bare model alias pointing to a vision-capable provider/model skips
     "bare alias resolving to a vision-capable target must not fire vision bridge calls"
   );
   assert.equal(result.modifiedPayload, undefined);
+});
+
+test("#23641: a bare alias uses its target instead of its own vision-looking model name", async () => {
+  resetDbState();
+  const alias = "claude-opus-5-5";
+  const target = "openai/text-only-model-23641";
+  const bridgeModel = "openai/gpt-4o";
+  assert.equal(
+    getResolvedModelCapabilities(alias).supportsVision,
+    true,
+    "fixture alias looks native"
+  );
+  const db = core.getDbInstance();
+  db.prepare(
+    "INSERT OR REPLACE INTO key_value (namespace, key, value) VALUES ('customModels', ?, ?)"
+  ).run(
+    "openai",
+    JSON.stringify([
+      { id: "text-only-model-23641", name: "Text-only model", supportsVision: false },
+    ])
+  );
+  await setModelAlias(alias, target);
+  invalidateDbCache();
+  assert.equal(getResolvedModelCapabilities(target).supportsVision, false);
+  const guardrail = new VisionBridgeGuardrail({
+    deps: {
+      getSettings: async () => ({
+        ...baseSettings(),
+        visionBridgeModel: bridgeModel,
+        visionBridgeRerouteTextOnly: true,
+      }),
+      resolveComboVisionDecision: async () => "not-combo",
+      hasUsableCredentials: async (model) => model === bridgeModel || model === target,
+      callVisionModel: async () => assert.fail("text-only reroute must preserve the raw image"),
+    },
+  });
+  const result = await guardrail.preCall(
+    makeMultiImagePayload(alias, 1, "alias-capabilities-23641"),
+    {
+      model: alias,
+      log: silentLog(),
+    }
+  );
+
+  assert.equal(result.block, false);
+  assert.equal((result.modifiedPayload as Record<string, unknown>)?.model, bridgeModel);
+  assert.equal((result.meta as Record<string, unknown> | undefined)?.fromModel, alias);
+  assert.equal((result.meta as Record<string, unknown> | undefined)?.imagesKept, 1);
+});
+
+test("#23641: an alias name cannot prove vision for an undeclared target", async (t) => {
+  resetDbState();
+  const alias = "claude-opus-5-5";
+  const target = "openai/undeclared-model-23641";
+  const bridgeModel = "openai/gpt-4o";
+  assert.equal(getResolvedModelCapabilities(alias).supportsVision, true);
+  await setModelAlias(alias, target);
+  invalidateDbCache();
+  assert.equal(getResolvedModelCapabilities(target).supportsVision, null);
+
+  const settings = {
+    ...baseSettings(),
+    visionBridgeModel: bridgeModel,
+    visionBridgeRerouteTextOnly: true,
+    modalityBridgeCacheEnabled: true,
+  };
+  const cache = getSharedBridgeCacheFor(resolveVisionBridgeRuntimeSettings(settings));
+  // Do not seed or read real cache values: verify only the expected store contract.
+  const lookup = t.mock.method(cache, "get", () => undefined);
+  const store = t.mock.method(cache, "set", () => {});
+  let describeCalls = 0;
+  const guardrail = new VisionBridgeGuardrail({
+    deps: {
+      getSettings: async () => settings,
+      resolveComboVisionDecision: async () => "not-combo",
+      hasUsableCredentials: async (model) => model === bridgeModel || model === target,
+      callVisionModel: async () => {
+        describeCalls++;
+        return "This is the original image.";
+      },
+    },
+  });
+  const result = await guardrail.preCall(makeMultiImagePayload(alias, 1, "alias-unknown-23641"), {
+    model: alias,
+    log: silentLog(),
+  });
+
+  assert.equal(result.block, false);
+  assert.equal((result.modifiedPayload as Record<string, unknown>)?.model, alias);
+  assert.equal((result.meta as Record<string, unknown> | undefined)?.rerouted, undefined);
+  assert.equal(describeCalls, 1);
+  assert.deepEqual(
+    [lookup.mock.callCount(), store.mock.callCount()],
+    [0, 0],
+    "a resolved bare alias must neither read nor write the shared caption cache"
+  );
+});
+
+test("#23641: a routed target on the forced bridge list is still described", async () => {
+  resetDbState();
+  const alias = "claude-opus-5-5";
+  let describeCalls = 0;
+  const guardrail = new VisionBridgeGuardrail({
+    deps: {
+      getSettings: async () => baseSettings(),
+      resolveComboVisionDecision: async () => "not-combo",
+      resolveBareModelVision: async () => ({
+        supportsVision: true,
+        resolvedModel: "opencode-go/deepseek-v4-flash",
+      }),
+      hasUsableCredentials: async () => true,
+      callVisionModel: async () => {
+        describeCalls++;
+        return "This is the original image.";
+      },
+    },
+  });
+  const result = await guardrail.preCall(makeMultiImagePayload(alias, 1, "alias-forced-23641"), {
+    model: alias,
+    log: silentLog(),
+  });
+
+  assert.equal(result.block, false);
+  assert.equal((result.modifiedPayload as Record<string, unknown>)?.model, alias);
+  assert.equal((result.meta as Record<string, unknown> | undefined)?.rerouted, undefined);
+  assert.equal(describeCalls, 1);
 });
 
 test("#21995: conflicting customModels vision flags across providers do NOT falsely skip", async () => {
