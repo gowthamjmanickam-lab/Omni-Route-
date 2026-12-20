@@ -72,5 +72,5 @@ test("crush card: OmniRoute serves the doubled path the note mentions", async ()
   assert.equal(doubled.routeClass, "CLIENT_API");
   assert.equal(doubled.normalizedPath, "/api/v1/messages");
   assert.equal(classifyRoute("/v1/messages", "POST").normalizedPath, "/api/v1/messages");
-  assert.ok(fs.existsSync("src/app/api/v1/messages/route.ts"));
+  assert.ok(fs.existsSync("src/app/api/v1/messages/handler.ts"));
 });

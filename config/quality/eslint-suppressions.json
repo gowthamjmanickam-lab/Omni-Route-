@@ -933,11 +933,6 @@
       "count": 1
     }
   },
-  "src/app/api/v1/messages/route.ts": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
   "src/app/api/v1/models/catalog.ts": {
     "@typescript-eslint/no-unused-vars": {
       "count": 8
@@ -3208,11 +3203,6 @@
     }
   },
   "tests/unit/embeddings-auth.test.ts": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
-  "tests/unit/embeddings-nvidia-input-type.test.ts": {
     "@typescript-eslint/no-unused-vars": {
       "count": 1
     }
