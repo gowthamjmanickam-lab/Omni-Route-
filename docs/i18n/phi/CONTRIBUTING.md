@@ -28,7 +28,7 @@ npm ci --ignore-scripts
 npm run setup:dev
 ```
 
-Gumamit ng checkout na may sarili nitong dependency tree para sa pag-install. Upang tumugma sa npm na bersyon ng CI, gamitin ang pin sa [config/ci/toolchain.json](config/ci/toolchain.json).
+Gumamit ng checkout na may sarili nitong dependency tree para sa pag-install. Upang tumugma sa npm na bersyon ng CI, gamitin ang pin sa [config/ci/toolchain.json](../../../config/ci/toolchain.json).
 
 Inihahanda `setup:dev` ang naka-lock Bun executable, bini-verify ang naka-install na native runtime, sini-sync `.env`, at nag-i-install ng Husky hooks. Ihanda ang OpenCode executable bago patakbuhin ang integration suite nang lokal.
 
@@ -43,13 +43,13 @@ Patakbuhin ang `npm run env:sync` upang lumikha ng `.env` mula sa template o mag
 
 Mga pangunahing variable para sa pag-unlad:
 
-| Variable               | Default ng Pag-unlad     | Paglalarawan                |
-| ---------------------- | ------------------------ | --------------------------- |
-| `PORT`                 | `20128`                  | Port ng server              |
-| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128` | Base URL para sa frontend   |
-| `JWT_SECRET`           | (binuo sa startup)       | JWT signing secret          |
-| `INITIAL_PASSWORD`     | `CHANGEME`               | Unang password sa pag-login |
-| `APP_LOG_LEVEL`        | `info`                   | Mag-log verbosity level     |
+| Variable               | Default ng Pag-unlad     | Paglalarawan                                                                                                                                   |
+| ---------------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PORT`                 | `20128`                  | Port ng server                                                                                                                                 |
+| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128` | Base URL para sa frontend                                                                                                                      |
+| `JWT_SECRET`           | (binuo sa startup)       | JWT signing secret                                                                                                                             |
+| `INITIAL_PASSWORD`     | _(unset)_                | Opsyonal na password sa unang boot; iwanang hindi nakatakda para sa onboarding wizard (isang beses na bootstrap token sa mga log off-loopback) |
+| `APP_LOG_LEVEL`        | `info`                   | Mag-log verbosity level                                                                                                                        |
 
 ### Mga Setting ng Dashboard
 
@@ -103,7 +103,7 @@ npm run build
 
 Bukod dito, nililinis muna `npm run build:release` ang parehong mga direktoryo at isinulat `dist/BUILD_SHA` (= `git rev-parse --short HEAD`) bilang isang deploy na integrity sentinel.
 
-Ginagamit ng `npm run build:contributor` ang backend-only build profile. Pansamantala itong nag-stub ng mga file UI sa dashboard habang gumagawa, pinapanatili ang mga humahawak ng ruta API, at nire-restore ang mga orihinal na file pagkatapos ng build. Gamitin ang `npm run build` para sa mga pagbabagong nakakaapekto sa dashboard UI o para sa buong pagpapatunay ng release; ang profile ng contributor ay hindi isang kapalit para sa release build.
+Ginagamit ng `npm run build:contributor` ang backend-only build profile. Pansamantala itong nag-stub ng mga file UI sa dashboard habang gumagawa, nagpapanatili ng mga humahawak ng ruta API, at nire-restore ang mga orihinal na file pagkatapos ng build. Gamitin ang `npm run build` para sa mga pagbabagong nakakaapekto sa dashboard UI o para sa buong pagpapatunay ng release; ang profile ng nag-aambag ay hindi isang kapalit para sa pagbuo ng release.
 
 > **VPS deploy note:** ang malayuang direktoryo ng imahe `/usr/lib/node_modules/omniroute/app/` ay hindi nagbabago. Ang mga kasanayan sa pag-deploy ay nag-sync ng mga nilalaman ng `dist/` dito. Tanging ang in-repo build output path ang inilipat (`app/` → `dist/`).
 
@@ -420,7 +420,7 @@ Sumulat ng mga unit test sa `tests/unit/` na sumasaklaw, bilang minimum, sa:
 - [ ] Ang mga error response ay dumaraan sa `buildErrorBody()` / `sanitizeErrorMessage()` — walang mga raw stack trace sa mga response body (tingnan ang [`docs/security/ERROR_SANITIZATION.md`](./docs/security/ERROR_SANITIZATION.md))
 - [ ] Ang mga shell command (`exec` / `spawn`) ay nagpapasa ng mga runtime value sa pamamagitan ng `env`, hindi sa pamamagitan ng string interpolation
 - [ ] Napatunayan ang bisa ng lahat ng input gamit ang mga Zod schema
-- [ ] Nagdagdag ng **fragment** ng changelog sa ilalim ng `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` para sa mga pagbabagong nakikita ng user (tingnan ang [`changelog.d/README.md`](./changelog.d/README.md)) — **huwag** direktang i-edit ang `CHANGELOG.md`; pinagsasama-sama ang mga fragment sa oras ng release at hindi kailanman nagkakasalungatan sa pagitan ng mga PR
+- [ ] Nagdagdag ng **fragment** ng changelog sa ilalim ng `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` para sa mga pagbabagong nakikita ng user (tingnan ang [`changelog.d/README.md`](../../../changelog.d/README.md)) — **huwag** direktang i-edit ang `CHANGELOG.md`; pinagsasama-sama ang mga fragment sa oras ng release at hindi kailanman nagkakasalungatan sa pagitan ng mga PR
 - [ ] Na-update ang dokumentasyon (kung naaangkop)
 - [ ] Walang bagong nabuksang alerto mula sa CodeQL / Secret-Scanning, o ang bawat isa ay na-dismiss nang may teknikal na katwiran na tumutukoy sa nauugnay na dokumento sa `docs/security/`
 - [ ] Ang mga route na naglulunsad ng mga child process (`/api/mcp/`, `/api/cli-tools/runtime/`) ay inuri bilang `isLocalOnlyPath()` sa `src/server/authz/routeGuard.ts` — tingnan ang [Mahigpit na Panuntunan #15](docs/security/ROUTE_GUARD_TIERS.md)

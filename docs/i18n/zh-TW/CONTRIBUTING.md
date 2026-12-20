@@ -33,9 +33,9 @@ npm ci --ignore-scripts
 npm run setup:dev
 ```
 
-使用帶有自己的依賴關係樹的 checkout 進行安裝。若要符合CI的 npm 版本，請使用[config/ci/toolchain.json](config/ci/toolchain.json)中的 pin。
+Use a checkout with its own dependency tree for installation. To match CI's npm version, use the pin in [config/ci/toolchain.json](../../../config/ci/toolchain.json).
 
-`setup:dev`準備鎖定的Bun可執行文件，驗證已安裝的本機運行時，同步`.env`並安裝 Husky 掛鉤。在本地運行整合套件之前準備OpenCode可執行檔。
+`setup:dev` prepares the locked Bun executable, verifies the installed native runtimes, syncs `.env`, and installs Husky hooks. Prepare the OpenCode executable before running the integration suite locally.
 
 ```bash
 node scripts/ci/prepare-install-scripts.mjs --profile opencode-integration
@@ -48,13 +48,13 @@ npm run test:integration
 
 發展的關鍵變數：
 
-| 多變的                 | 發展預設                 | 描述         |
-| ---------------------- | ------------------------ | ------------ |
-| `PORT`                 | `20128`                  | 伺服器連接埠 |
-| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128` | 前端基礎URL  |
-| `JWT_SECRET`           | （啟動時產生）           | JWT簽名秘籍  |
-| `INITIAL_PASSWORD`     | `CHANGEME`               | 首次登入密碼 |
-| `APP_LOG_LEVEL`        | `info`                   | 日誌詳細級別 |
+| 多變的                 | 發展預設                 | 描述                                                                                                                |
+| ---------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| `PORT`                 | `20128`                  | 伺服器連接埠                                                                                                        |
+| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128` | 前端基礎URL                                                                                                         |
+| `JWT_SECRET`           | （啟動時產生）           | JWT簽名秘籍                                                                                                         |
+| `INITIAL_PASSWORD`     | _（未設定）_             | Optional first-boot password; leave unset for the onboarding wizard (one-time bootstrap token in logs off-loopback) |
+| `APP_LOG_LEVEL`        | `info`                   | 日誌詳細級別                                                                                                        |
 
 ### 儀表板設定
 
@@ -65,7 +65,7 @@ npm run test:integration
 | 設定→高級 | 偵錯模式     | 啟用調試請求日誌（UI） |
 | 設定→常規 | 側邊欄可見性 | Show/hide側邊欄部分    |
 
-這些設定儲存在資料庫中並在重新啟動後保留，並在設定時覆蓋環境變數預設值。
+These settings are stored in the database and persist across restarts, overriding env var defaults when set.
 
 ### 本地運行
 
@@ -87,7 +87,7 @@ npm run build:release   # rm -rf .build dist && build + writes dist/BUILD_SHA
 PORT=20128 NEXT_PUBLIC_BASE_URL=http://localhost:20128 npm run dev
 ```
 
-貢獻者建置執行僅編譯驗證：它不會組裝獨立發行版或建置可選的本機打包資產。當您需要驗證可交付的捆綁包時，請使用常規生產建置。
+The contributor build performs compile-only validation: it does not assemble the standalone distribution or build optional native packaging assets. Use the regular production build when you need to validate the shippable bundle.
 
 ### 建置輸出佈局
 
@@ -420,7 +420,7 @@ docs/
 - [ ] 錯誤回應透過 `buildErrorBody()` / `sanitizeErrorMessage()` 處理——回應主體中不得包含原始堆疊追蹤（請參閱 [`docs/security/ERROR_SANITIZATION.md`](./docs/security/ERROR_SANITIZATION.md)）
 - [ ] Shell 命令（`exec` / `spawn`）透過 `env` 傳遞執行階段值，而非使用字串插值
 - [ ] 所有輸入均使用 Zod schema 進行驗證
-- [ ] 若有面向使用者的變更，已在 `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` 下新增變更日誌**片段**（請參閱 [`changelog.d/README.md`](./changelog.d/README.md)）——請**勿**直接編輯 `CHANGELOG.md`；片段會在發布時彙整，且各 PR 之間永遠不會發生衝突
+- [ ] 若有面向使用者的變更，已在 `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` 下新增變更日誌**片段**（請參閱 [`changelog.d/README.md`](../../../changelog.d/README.md)）——請**勿**直接編輯 `CHANGELOG.md`；片段會在發布時彙整，且各 PR 之間永遠不會發生衝突
 - [ ] 已更新文件（如適用）
 - [ ] 未新增任何 CodeQL / Secret-Scanning 警示，或每個警示均已附上引用相關 `docs/security/` 文件的技術理由並予以駁回
 - [ ] 會產生子行程的路由（`/api/mcp/`、`/api/cli-tools/runtime/`）已在 `src/server/authz/routeGuard.ts` 中分類為 `isLocalOnlyPath()`——請參閱[硬性規則 #15](docs/security/ROUTE_GUARD_TIERS.md)

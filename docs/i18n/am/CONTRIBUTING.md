@@ -33,7 +33,7 @@ npm ci --ignore-scripts
 npm run setup:dev
 ```
 
-ለመጫን የራሱ የጥገኝነት ዛፍ ያለው ቼክ አውት ይጠቀሙ። CI's npm ስሪትን ለማዛመድ በ [config/ci/toolchain.json](config/ci/toolchain.json) ውስጥ ያለውን ፒን ይጠቀሙ።
+ለመጫን የራሱ የጥገኝነት ዛፍ ያለው ቼክ አውት ይጠቀሙ። CI's npm ስሪትን ለማዛመድ በ [config/ci/toolchain.json](../../../config/ci/toolchain.json) ውስጥ ያለውን ፒን ይጠቀሙ።
 
 `setup:dev` የተቆለፈውን Bun executable ያዘጋጃል፣ የተጫኑትን ቤተኛ Runtimes ያረጋግጣል፣ `.env` ያመሳስላል እና Husky hooks ይጭናል። የውህደት ክፍሉን በአገር ውስጥ ከማስኬድዎ በፊት የ OpenCode executable ያዘጋጁ።
 
@@ -48,13 +48,13 @@ npm run test:integration
 
 ለልማት ቁልፍ ተለዋዋጮች
 
-| ተለዋዋጭ                  | የልማት ነባሪ                 | መግለጫ                |
-| ---------------------- | ------------------------ | ------------------- |
-| `PORT`                 | `20128`                  | የአገልጋይ ወደብ          |
-| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128` | ቤዝ URL ለግንባር        |
-| `JWT_SECRET`           | (ጅምር ላይ የተፈጠረ)           | JWT የመፈረሚያ ሚስጥር     |
-| `INITIAL_PASSWORD`     | `CHANGEME`               | መጀመሪያ የመግቢያ የይለፍ ቃል |
-| `APP_LOG_LEVEL`        | `info`                   | የቃል ደረጃን ይመዝግቡ      |
+| ተለዋዋጭ                  | የልማት ነባሪ                 | መግለጫ                                                                                     |
+| ---------------------- | ------------------------ | ---------------------------------------------------------------------------------------- |
+| `PORT`                 | `20128`                  | የአገልጋይ ወደብ                                                                               |
+| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128` | ቤዝ URL ለግንባር                                                                             |
+| `JWT_SECRET`           | (ጅምር ላይ የተፈጠረ)           | JWT የመፈረሚያ ሚስጥር                                                                          |
+| `INITIAL_PASSWORD`     | _(ያልተቀናበረ)_              | አማራጭ የመጀመሪያ-ቡት የይለፍ ቃል; ለቦርዲንግ ጠንቋዩ እንዳልተዋቀረ ይተዉት (የአንድ ጊዜ የማስነሻ ማስመሰያ በሎፕ ሎግ ሎግ ሎግ ውስጥ) |
+| `APP_LOG_LEVEL`        | `info`                   | የቃል ደረጃን ይመዝግቡ                                                                           |
 
 ### ዳሽቦርድ ቅንብሮች
 
@@ -95,7 +95,7 @@ PORT=20128 NEXT_PUBLIC_BASE_URL=http://localhost:20128 npm run dev
 | --------- | --------------------------------------------------------------- | ---------- |
 | `src/`    | የመተግበሪያ ምንጭ (TypeScript / TSX)                                  | አዎ         |
 | `.build/` | መካከለኛ — `next build` ውፅዓት (gitignored፣ `distDir = .build/next`) | አይ         |
-| `dist/`   | ሊላክ የሚችል ቅርቅብ — በ `assembleStandalone` ተሰብስቦ (ጊቲግኖይድ)           | አይ         |
+| `dist/`   | ሊላክ የሚችል ቅርቅብ — በ `assembleStandalone` ተሰብስቦ (በጊቲ ችላ)           | አይ         |
 
 የግንባታ ቧንቧው አንድ ነጠላ ማለፊያ ነው-
 
@@ -108,7 +108,7 @@ npm run build
 
 `npm run build:release` በተጨማሪ ሁለቱንም ማውጫዎች መጀመሪያ ያጸዳል እና `dist/BUILD_SHA` (= `git rev-parse --short HEAD`)ን እንደ ማሰማራት ታማኝነት ይጽፋል።
 
-`npm run build:contributor` የኋለኛ-ብቻ ግንብ መገለጫን ይጠቀማል። በሚገነባበት ጊዜ ዳሽቦርድ UI ፋይሎችን ለጊዜው ያቆማል፣ API ራውተር ተቆጣጣሪዎችን ያቆያል እና ከግንባታው በኋላ ኦሪጅናል ፋይሎችን ወደነበረበት ይመልሳል። በዳሽቦርድ UI ተጽዕኖ ለሚያደርጉ ለውጦች ወይም ለሙሉ የልቀት ማረጋገጫ `npm run build` ይጠቀሙ; የአስተዋጽዖ አድራጊው መገለጫ የመልቀቂያ ግንባታ ምትክ አይደለም።
+`npm run build:contributor` ከኋላ-ብቻ የግንባታ መገለጫ ይጠቀማል። በሚገነባበት ጊዜ ዳሽቦርድ UI ፋይሎችን ለጊዜው ያቆማል፣ API ራውተር ተቆጣጣሪዎችን ያቆያል እና ከግንባታው በኋላ ኦሪጅናል ፋይሎችን ወደነበረበት ይመልሳል። በዳሽቦርድ UI ተጽዕኖ ለሚያደርጉ ለውጦች ወይም ለሙሉ የልቀት ማረጋገጫ `npm run build` ይጠቀሙ; የአስተዋጽዖ አድራጊው መገለጫ የመልቀቂያ ግንባታ ምትክ አይደለም።
 
 > **VPS አሰማር ማስታወሻ፡-** የርቀት ምስል ማውጫ `/usr/lib/node_modules/omniroute/app/` አልተለወጠም። የማሰማራት ችሎታው የ `dist/` ይዘቶችን ወደ እሱ ያመሳስለዋል። የውስጠ-repo ግንባታ ውፅዓት መንገድ ብቻ ተንቀሳቅሷል (`app/` → `dist/`)።
 
@@ -424,7 +424,7 @@ docs/
 - [ ] የስህተት ምላሾች በ`buildErrorBody()` / `sanitizeErrorMessage()` በኩል ያልፋሉ — በምላሽ bodies ውስጥ raw stack traces የሉም ([`docs/security/ERROR_SANITIZATION.md`](./docs/security/ERROR_SANITIZATION.md) ይመልከቱ)
 - [ ] Shell commands (`exec` / `spawn`) የruntime valuesን በstring interpolation ሳይሆን በ`env` በኩል ያስተላልፋሉ
 - [ ] ሁሉም inputs በZod schemas ተረጋግጠዋል
-- [ ] በተጠቃሚ ላይ ለሚታዩ ለውጦች የChangelog **fragment** በ`changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` ስር ታክሏል ([`changelog.d/README.md`](./changelog.d/README.md) ይመልከቱ) — `CHANGELOG.md`ን በቀጥታ **አርትዕ አያድርጉ**፤ fragments በrelease ጊዜ ይሰባሰባሉ እና በPRs መካከል በፍጹም አይጋጩም
+- [ ] በተጠቃሚ ላይ ለሚታዩ ለውጦች የChangelog **fragment** በ`changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` ስር ታክሏል ([`changelog.d/README.md`](../../../changelog.d/README.md) ይመልከቱ) — `CHANGELOG.md`ን በቀጥታ **አርትዕ አያድርጉ**፤ fragments በrelease ጊዜ ይሰባሰባሉ እና በPRs መካከል በፍጹም አይጋጩም
 - [ ] Documentation ዘምኗል (አስፈላጊ ከሆነ)
 - [ ] አዲስ CodeQL / Secret-Scanning alerts አልተከፈቱም፣ ወይም እያንዳንዳቸው ተዛማጅ `docs/security/` docን በሚጠቅስ ቴክኒካዊ ምክንያት ውድቅ ተደርገዋል
 - [ ] Child processes የሚጀምሩ routes (`/api/mcp/`, `/api/cli-tools/runtime/`) በ`src/server/authz/routeGuard.ts` ውስጥ እንደ `isLocalOnlyPath()` ተመድበዋል — [ጥብቅ ደንብ #15](docs/security/ROUTE_GUARD_TIERS.md)ን ይመልከቱ
