@@ -426,6 +426,7 @@ async function dispatchImageEditTarget(
         providerConfig,
         body: {
           prompt,
+          n: ctx.options?.n,
           size: size ?? undefined,
           response_format: responseFormat ?? undefined,
         },
@@ -1095,6 +1096,7 @@ async function postHandler(request: Request, _context?: unknown) {
             providerConfig,
             body: {
               prompt,
+              n: input.options?.n,
               size: size ?? undefined,
               response_format: responseFormat ?? undefined,
             },
