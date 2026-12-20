@@ -28,9 +28,9 @@ npm ci --ignore-scripts
 npm run setup:dev
 ```
 
-Använd en kassa med ett eget beroendeträd för installation. För att matcha CI npm-version, använd stiftet i [config/ci/toolchain.json](config/ci/toolchain.json).
+Använd en kassa med ett eget beroendeträd för installation. För att matcha CI npm-version, använd stiftet i [config/ci/toolchain.json](../../../config/ci/toolchain.json).
 
-`setup:dev` förbereder den låsta körbara Bun -filen, verifierar de installerade inbyggda körtiderna, synkroniserar `.env` och installerar Husky-hooks. Förbered OpenCode filen innan du kör integrationssviten lokalt.
+`setup:dev` förbereder den låsta körbara Bun -filen, verifierar de installerade inbyggda körtiderna, synkroniserar `.env` och installerar Husky-hooks. Förbered den körbara OpenCode filen innan du kör integrationssviten lokalt.
 
 ```bash
 node scripts/ci/prepare-install-scripts.mjs --profile opencode-integration
@@ -43,13 +43,13 @@ Kör `npm run env:sync` för att skapa `.env` från mallen eller lägg till sakn
 
 Nyckelvariabler för utveckling:
 
-| Variabel               | Utveckling Standard      | Beskrivning                  |
-| ---------------------- | ------------------------ | ---------------------------- |
-| `PORT`                 | `20128`                  | Serverport                   |
-| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128` | Base URL för frontend        |
-| `JWT_SECRET`           | (genereras vid start)    | JWT undertecknande hemlighet |
-| `INITIAL_PASSWORD`     | `CHANGEME`               | Första inloggningslösenordet |
-| `APP_LOG_LEVEL`        | `info`                   | Logga mångfaldsnivå          |
+| Variabel               | Utveckling Standard      | Beskrivning                                                                                                                |
+| ---------------------- | ------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| `PORT`                 | `20128`                  | Serverport                                                                                                                 |
+| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128` | Base URL för frontend                                                                                                      |
+| `JWT_SECRET`           | (genereras vid start)    | JWT undertecknande hemlighet                                                                                               |
+| `INITIAL_PASSWORD`     | _(avstängd)_             | Valfritt lösenord för första start; lämna inaktiverat för onboarding-guiden (engångsbootstrap-token i loggar off-loopback) |
+| `APP_LOG_LEVEL`        | `info`                   | Logga mångfaldsnivå                                                                                                        |
 
 ### Inställningar för instrumentpanelen
 
@@ -105,7 +105,7 @@ npm run build
 
 `npm run build:contributor` använder byggprofilen endast för backend. Den stoppar tillfälligt instrumentbrädans UI -filer medan den bygger, behåller API rutthanterare och återställer de ursprungliga filerna efter bygget. Använd `npm run build` för ändringar som påverkar instrumentpanelen UI eller för fullständig versionsvalidering; bidragsgivarens profil är inte en ersättning för versionen.
 
-> **VPS deploy note:** fjärrbildkatalogen `/usr/lib/node_modules/omniroute/app/` är oförändrad. Deploy skills rsync innehållet i `dist/` in i det. Endast in-repo-byggets utdatabana flyttades (`app/` → `dist/`).
+> **VPS deploy note:** fjärrbildkatalogen `/usr/lib/node_modules/omniroute/app/` är oförändrad. Deploy skills rsync innehållet i `dist/` in i det. Endast in-repo build-utgångsvägen flyttades (`app/` → `dist/`).
 
 Standard URLs:
 
@@ -420,7 +420,7 @@ Skriv enhetstester i `tests/unit/` som minst omfattar:
 - [ ] Felsvar leder genom `buildErrorBody()` / `sanitizeErrorMessage()` — inga råa stackspår i svarskroppar (se [`docs/security/ERROR_SANITIZATION.md`](./docs/security/ERROR_SANITIZATION.md) )
 - [ ] Skalkommandon (`exec` / `spawn`) skickar körtidsvärden via `env`, inte via stränginterpolation
 - [ ] Alla ingångar validerade med Zod scheman
-- [ ] Ändringslogg** fragment** läggs till under `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` för användarvända ändringar (se [`changelog.d/README.md`](./changelog.d/README.md) ) — do** inte** redigera `CHANGELOG.md` direkt; fragment aggregeras vid releasetidpunkten och kommer aldrig i konflikt mellan PRs
+- [ ] Ändringslogg** fragment** läggs till under `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` för användarvända ändringar (se [`changelog.d/README.md`](../../../changelog.d/README.md) ) — do** inte** redigera `CHANGELOG.md` direkt; fragment aggregeras vid releasetidpunkten och kommer aldrig i konflikt mellan PRs
 - [ ] Dokumentationen uppdaterad (om tillämpligt)
 - [ ] Inga nya CodeQL / Secret-Scanning-varningar öppnade, eller var och en avvisades med teknisk motivering som hänvisar till relevant `docs/security/` dokument
 - [ ] Rutter som skapar underordnade processer (`/api/mcp/`, `/api/cli-tools/runtime/`) klassificerade som `isLocalOnlyPath()` i `src/server/authz/routeGuard.ts` — se [hård regel #15](docs/security/ROUTE_GUARD_TIERS.md)

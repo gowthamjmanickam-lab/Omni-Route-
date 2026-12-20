@@ -28,7 +28,7 @@ npm ci --ignore-scripts
 npm run setup:dev
 ```
 
-Verwenden Sie für die Installation einen Checkout mit eigenem Abhängigkeitsbaum. Um mit der NPM-Version von CI übereinzustimmen, verwenden Sie den Pin in [config/ci/toolchain.json](config/ci/toolchain.json).
+Verwenden Sie für die Installation einen Checkout mit eigenem Abhängigkeitsbaum. Um mit der NPM-Version von CI übereinzustimmen, verwenden Sie den Pin in [config/ci/toolchain.json](../../../config/ci/toolchain.json).
 
 `setup:dev` bereitet die gesperrte ausführbare Bun Datei vor, überprüft die installierten nativen Laufzeiten, synchronisiert `.env` und installiert Husky-Hooks. Bereiten Sie die ausführbare OpenCode vor, bevor Sie die Integrationssuite lokal ausführen.
 
@@ -43,13 +43,13 @@ Führen Sie `npm run env:sync` aus, um `.env` aus der Vorlage zu erstellen oder 
 
 Schlüsselvariablen für die Entwicklung:
 
-| Variable               | Entwicklungsstandard        | Beschreibung                        |
-| ---------------------- | --------------------------- | ----------------------------------- |
-| `PORT`                 | `20128`                     | Server-Port                         |
-| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128`    | Basis URL für Frontend              |
-| `JWT_SECRET`           | (wird beim Start generiert) | JWT -Signaturgeheimnis              |
-| `INITIAL_PASSWORD`     | `CHANGEME`                  | Erstes Login-Passwort               |
-| `APP_LOG_LEVEL`        | `info`                      | Ausführlichkeitsgrad des Protokolls |
+| Variable               | Entwicklungsstandard        | Beschreibung                                                                                                                                                              |
+| ---------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PORT`                 | `20128`                     | Server-Port                                                                                                                                                               |
+| `NEXT_PUBLIC_BASE_URL` | `http://localhost:20128`    | Basis URL für Frontend                                                                                                                                                    |
+| `JWT_SECRET`           | (wird beim Start generiert) | JWT -Signaturgeheimnis                                                                                                                                                    |
+| `INITIAL_PASSWORD`     | _(unscharf)_                | Optionales Erststart-Passwort; Lassen Sie die Einstellung für den Onboarding-Assistenten deaktiviert (einmaliges Bootstrap-Token in Protokollen außerhalb des Loopbacks). |
+| `APP_LOG_LEVEL`        | `info`                      | Ausführlichkeitsgrad des Protokolls                                                                                                                                       |
 
 ### Dashboard-Einstellungen
 
@@ -82,7 +82,7 @@ npm run build:release   # rm -rf .build dist && build + writes dist/BUILD_SHA
 PORT=20128 NEXT_PUBLIC_BASE_URL=http://localhost:20128 npm run dev
 ```
 
-Der Contributor-Build führt eine reine Kompilierungsvalidierung durch: Er assembliert weder die eigenständige Distribution noch erstellt er optionale native Paketierungsressourcen. Verwenden Sie den regulären Produktions-Build, wenn Sie das versandfähige Paket validieren müssen.
+Der Contributor-Build führt eine reine Kompilierungsvalidierung durch: Er assembliert weder die eigenständige Distribution noch erstellt er optionale native Verpackungsressourcen. Verwenden Sie den regulären Produktions-Build, wenn Sie das versandfähige Paket validieren müssen.
 
 ### Erstellen Sie ein Ausgabelayout
 
@@ -420,7 +420,7 @@ Unit-Tests in `tests/unit/` schreiben, die mindestens Folgendes abdecken:
 - [ ] Fehlerantworten werden über `buildErrorBody()` / `sanitizeErrorMessage()` — weitergeleitet, keine Rohstack-Traces in den Antworttexten (siehe [`docs/security/ERROR_SANITIZATION.md`](./docs/security/ERROR_SANITIZATION.md) )
 - [ ] Shell-Befehle (`exec` / `spawn`) übergeben Laufzeitwerte über `env`, nicht über String-Interpolation
 - [ ] Alle Eingaben mit Zod -Schemas validiert
-- [ ] Änderungsprotokoll** Fragment** unter `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` für benutzerseitige Änderungen hinzugefügt (siehe [`changelog.d/README.md`](./changelog.d/README.md) ) — do** nicht** `CHANGELOG.md` direkt bearbeiten; Fragmente werden zum Zeitpunkt der Veröffentlichung aggregiert und stehen niemals in Konflikt zwischen PRs
+- [ ] Änderungsprotokoll** Fragment** unter `changelog.d/{features|fixes|maintenance}/<PR>-<slug>.md` für benutzerseitige Änderungen hinzugefügt (siehe [`changelog.d/README.md`](../../../changelog.d/README.md) ) — do** nicht** `CHANGELOG.md` direkt bearbeiten; Fragmente werden zum Zeitpunkt der Veröffentlichung aggregiert und stehen niemals in Konflikt zwischen PRs
 - [ ] Dokumentation aktualisiert (falls zutreffend)
 - [ ] Es wurden keine neuen CodeQL /Secret-Scanning-Warnungen geöffnet oder jede einzelne wurde mit technischer Begründung unter Bezugnahme auf das entsprechende `docs/security/` -Dokument abgewiesen
 - [ ] Routen, die untergeordnete Prozesse (`/api/mcp/`, `/api/cli-tools/runtime/`) erzeugen, die in `src/server/authz/routeGuard.ts` — als `isLocalOnlyPath()` klassifiziert sind, siehe [Hard Rule #15](docs/security/ROUTE_GUARD_TIERS.md)
